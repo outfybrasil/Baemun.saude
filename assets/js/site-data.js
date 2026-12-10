@@ -24,7 +24,7 @@ const CONDITIONS_DATA = [
     name: "Doença Celíaca",
     tag: "Autoimune Sistêmica",
     shortDesc:
-      "Condição autoimune desencadeada pelo glúten que exige atenção à rotina, contaminação cruzada e acompanhamento evolutivo de marcadores laboratoriais.",
+      "Doença autoimune desencadeada pelo glúten, que afeta o intestino e requer cuidados contínuos com a alimentação e a rotina.",
     active: true
   },
   {
@@ -33,7 +33,7 @@ const CONDITIONS_DATA = [
     name: "Tireoidite de Hashimoto",
     tag: "Autoimune da Tireoide",
     shortDesc:
-      "Condição autoimune da tireoide que pode cursar com cansaço e sintomas persistentes, beneficiando-se da leitura evolutiva de exames e educação em saúde.",
+      "Inflamação autoimune da tireoide. A compreensão dos exames e dos sintomas pode apoiar o diálogo com a equipe de saúde.",
     active: true
   },
   {
@@ -42,7 +42,7 @@ const CONDITIONS_DATA = [
     name: "Doença de Crohn",
     tag: "Inflamatória Intestinal",
     shortDesc:
-      "Doença inflamatória intestinal crônica que pode acometer diferentes segmentos do trato digestivo e demanda vigilância contínua de exames e hábitos.",
+      "Condição inflamatória crônica que pode afetar diferentes partes do trato digestivo e exige acompanhamento médico contínuo.",
     active: true
   },
   {
@@ -51,7 +51,7 @@ const CONDITIONS_DATA = [
     name: "Retocolite Ulcerativa",
     tag: "Inflamatória Intestinal",
     shortDesc:
-      "Inflamação crônica da mucosa do intestino grosso (cólon e reto), em que o monitoramento laboratorial e o cuidado complementar apoiam a qualidade de vida.",
+      "Inflamação crônica do cólon e do reto. O cuidado envolve seguimento médico e atenção individualizada à saúde.",
     active: true
   },
   {
@@ -60,7 +60,7 @@ const CONDITIONS_DATA = [
     name: "Artrite Reumatoide",
     tag: "Autoimune Articular",
     shortDesc:
-      "Condição autoimune inflamatória das articulações que responde positivamente à organização da rotina, acompanhamento de provas inflamatórias e educação em saúde.",
+      "Doença autoimune que causa inflamação nas articulações. Exames e sintomas são acompanhados pela equipe de saúde.",
     active: true
   }
 ];
