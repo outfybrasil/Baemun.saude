@@ -513,17 +513,19 @@ const server = http.createServer(async (req, res) => {
 
       const user = userRes.rows[0];
       const token = signJwt({ sub: user.id, email: user.email, name: user.name }, JWT_SECRET);
+      const isHttps = req.headers['x-forwarded-proto'] === 'https';
       sendJson(
         res,
         200,
         { user: { id: user.id, name: user.name, email: user.email } },
-        { 'Set-Cookie': buildSessionCookie(token, IS_PROD) },
+        { 'Set-Cookie': buildSessionCookie(token, isHttps) },
       );
       return;
     }
 
     if (method === 'POST' && pathname === '/api/auth/logout') {
-      sendJson(res, 200, { ok: true }, { 'Set-Cookie': buildClearSessionCookie(IS_PROD) });
+      const isHttps = req.headers['x-forwarded-proto'] === 'https';
+      sendJson(res, 200, { ok: true }, { 'Set-Cookie': buildClearSessionCookie(isHttps) });
       return;
     }
 
