@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agendar Atendimento | BAEMUN</title>
+  <meta name="description" content="Agende seu atendimento biomédico complementar na BAEMUN. Atendimento online e presencial em Curitiba/PR com Rachel Valente Gomes (CRBM-6 nº 9916)." />
+  <link rel="icon" type="image/png" href="../favicon.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            baemun: {
+              navy: '#142B47',
+              navyDark: '#0D1D31',
+              teal: '#1E6B68',
+              tealDark: '#16524F',
+              tealLight: '#E2F0EF',
+              soft: '#F8FAFC',
+              neutral: '#F2F6F6'
+            }
+          },
+          fontFamily: {
+            cinzel: ['Cinzel', 'serif'],
+            montserrat: ['Montserrat', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Montserrat', sans-serif; }
+  </style>
+</head>
+<body class="bg-baemun-soft text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Faixa superior de credencial CRBM-6 -->
+  <div class="bg-baemun-navyDark text-slate-200 text-xs py-2 px-4 border-b border-baemun-teal/40">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-center sm:text-left">
+      <span class="tracking-wider uppercase font-semibold text-white">Acompanhamento Biomédico Complementar</span>
+      <span class="text-slate-300">Rachel Valente Gomes · Biomédica · <strong class="text-teal-300 font-semibold">CRBM-6 nº 9916</strong></span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <a href="../" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-white border border-baemun-teal/30 p-1.5 flex items-center justify-center shrink-0">
+          <img src="../logo.png" alt="Logo BAEMUN" class="w-full h-full object-contain" />
+        </div>
+        <div>
+          <span class="block font-cinzel text-lg font-bold text-baemun-navy tracking-[0.16em]">BAEMUN</span>
+          <span class="block text-[10px] uppercase tracking-[0.14em] text-baemun-teal font-semibold -mt-0.5">Agendamento Online</span>
+        </div>
+      </a>
+      <a href="../" class="text-xs sm:text-sm font-semibold text-baemun-teal hover:text-baemun-navy transition-colors">
+        ← Voltar ao site
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-3xl w-full mx-auto px-4 py-6 sm:py-10 flex-1">
+    <!-- Cabeçalho da página -->
+    <div class="text-center mb-6 sm:mb-8">
+      <h1 class="font-cinzel text-2xl sm:text-3xl font-bold text-baemun-navy mb-2">Agendar Atendimento</h1>
+      <p class="text-sm text-slate-600 max-w-xl mx-auto">
+        Acompanhamento biomédico individualizado e complementar à avaliação médica, em modalidade online ou presencial (Curitiba/PR).
+      </p>
+    </div>
+
+    <!-- Indicador de etapas -->
+    <ol class="grid grid-cols-4 gap-2 mb-6 text-center text-[11px] sm:text-xs font-semibold">
+      <li id="step-pill-1" class="py-2 px-2 rounded-xl bg-baemun-teal text-white transition-colors">1. Identificação</li>
+      <li id="step-pill-2" class="py-2 px-2 rounded-xl bg-white text-slate-400 border border-slate-200 transition-colors">2. Modalidade</li>
+      <li id="step-pill-3" class="py-2 px-2 rounded-xl bg-white text-slate-400 border border-slate-200 transition-colors">3. Data e Hora</li>
+      <li id="step-pill-4" class="py-2 px-2 rounded-xl bg-white text-slate-400 border border-slate-200 transition-colors">4. Confirmação</li>
+    </ol>
+
+    <!-- Alerta global de erro -->
+    <div id="global-error" class="hidden mb-4 bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm rounded-xl px-4 py-3"></div>
+
+    <!-- ETAPA 1: IDENTIFICAÇÃO -->
+    <section id="step-1" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-5">
+      <div>
+        <h2 class="font-cinzel text-lg font-bold text-baemun-navy">Identificação do paciente</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          Informe seu WhatsApp para verificarmos se este é seu <strong>Primeiro Atendimento (2h30)</strong> ou um <strong>Retorno (1h)</strong>.
+        </p>
+      </div>
+
+      <form id="identify-form" class="space-y-4">
+        <div>
+          <label for="input-whatsapp" class="block text-xs font-semibold text-baemun-navy uppercase tracking-wider mb-1.5">
+            WhatsApp (com DDD) *
+          </label>
+          <input
+            id="input-whatsapp"
+            type="tel"
+            required
+            placeholder="(41) 99999-9999"
+            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:border-baemun-teal"
+          />
+        </div>
+
+        <button
+          id="btn-identify"
+          type="submit"
+          class="w-full bg-baemun-teal hover:bg-baemun-navy text-white font-semibold text-sm py-3 rounded-xl shadow-sm transition-colors"
+        >
+          Continuar
+        </button>
+      </form>
+
+      <!-- Sub-bloco exibido após identificar o número -->
+      <div id="patient-details-box" class="hidden pt-4 border-t border-slate-200 space-y-4">
+        <div id="eligibility-banner" class="rounded-xl p-3.5 text-xs sm:text-sm"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label for="input-name" class="block text-xs font-semibold text-baemun-navy uppercase tracking-wider mb-1.5">
+              Nome completo *
+            </label>
+            <input
+              id="input-name"
+              type="text"
+              required
+              placeholder="Seu nome completo"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:border-baemun-teal"
+            />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="input-email" class="block text-xs font-semibold text-baemun-navy uppercase tracking-wider mb-1.5">
+              E-mail (opcional)
+            </label>
+            <input
+              id="input-email"
+              type="email"
+              placeholder="voce@exemplo.com"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:border-baemun-teal"
+            />
+          </div>
+        </div>
+
+        <!-- Escolha do tipo de atendimento (exibido quando paciente já tem retorno liberado) -->
+        <div id="type-selector-box" class="space-y-2">
+          <span class="block text-xs font-semibold text-baemun-navy uppercase tracking-wider">Tipo de atendimento</span>
+          <div id="type-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <p class="text-[11px] text-slate-500">
+          Privacidade (LGPD): coletamos apenas dados cadastrais básicos para organização do agendamento. Nenhum dado clínico ou exame é solicitado nesta etapa.
+        </p>
+
+        <button
+          id="btn-to-step-2"
+          type="button"
+          class="w-full bg-baemun-navy hover:bg-baemun-teal text-white font-semibold text-sm py-3 rounded-xl transition-colors"
+        >
+          Escolher modalidade →
+        </button>
+      </div>
+    </section>
+
+    <!-- ETAPA 2: MODALIDADE -->
+    <section id="step-2" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-5">
+      <div>
+        <h2 class="font-cinzel text-lg font-bold text-baemun-navy">Escolha a modalidade</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          Ambas seguem a mesma proposta de acompanhamento biomédico individualizado e fundamentado em evidências científicas.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button
+          type="button"
+          data-modality="ONLINE"
+          class="modality-card text-left p-5 rounded-2xl border-2 border-slate-200 hover:border-baemun-teal transition-all space-y-2"
+        >
+          <div class="flex items-center justify-between">
+            <span class="text-base font-bold text-baemun-navy">💻 Online</span>
+            <span class="text-[10px] font-semibold uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Confirmação imediata</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Realizado por videochamada, com confirmação automática assim que você escolher seu horário.
+          </p>
+        </button>
+
+        <button
+          type="button"
+          data-modality="IN_PERSON"
+          class="modality-card text-left p-5 rounded-2xl border-2 border-slate-200 hover:border-baemun-teal transition-all space-y-2"
+        >
+          <div class="flex items-center justify-between">
+            <span class="text-base font-bold text-baemun-navy">📍 Presencial</span>
+            <span class="text-[10px] font-semibold uppercase bg-baemun-tealLight text-baemun-teal px-2 py-0.5 rounded-full">Curitiba / PR</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Realizado em Curitiba/PR. O endereço exato é informado após a confirmação da disponibilidade da sala.
+          </p>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <button id="btn-back-1" type="button" class="text-xs sm:text-sm font-semibold text-slate-500 hover:text-baemun-navy">
+          ← Voltar
+        </button>
+      </div>
+    </section>
+
+    <!-- ETAPA 3: DATA E HORÁRIO -->
+    <section id="step-3" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="font-cinzel text-lg font-bold text-baemun-navy">Escolha a data e o horário</h2>
+          <p id="step-3-summary" class="text-xs text-baemun-teal font-semibold mt-0.5"></p>
+        </div>
+        <button id="btn-back-2" type="button" class="text-xs font-semibold text-slate-500 hover:text-baemun-navy self-start sm:self-auto">
+          ← Alterar modalidade
+        </button>
+      </div>
+
+      <!-- Calendário Mensal -->
+      <div class="border border-slate-200 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <button id="cal-prev" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold">← Anterior</button>
+          <strong id="cal-month-label" class="text-sm font-bold text-baemun-navy capitalize"></strong>
+          <button id="cal-next" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold">Próximo →</button>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400 mb-1.5">
+          <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+        </div>
+        <div id="cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <!-- Lista de horários do dia selecionado -->
+      <div id="slots-section" class="hidden space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="slots-date-label" class="text-sm font-bold text-baemun-navy"></h3>
+          <span id="slots-confirm-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full"></span>
+        </div>
+        <div id="slots-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <button
+        id="btn-confirm-booking"
+        type="button"
+        disabled
+        class="w-full bg-baemun-teal hover:bg-baemun-navy disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm py-3.5 rounded-xl shadow-sm transition-colors"
+      >
+        Confirmar agendamento
+      </button>
+    </section>
+
+    <!-- ETAPA 4: CONFIRMAÇÃO -->
+    <section id="step-4" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6 text-center">
+      <div id="confirm-icon" class="w-14 h-14 mx-auto rounded-full flex items-center justify-center text-2xl"></div>
+      <div>
+        <h2 id="confirm-title" class="font-cinzel text-xl sm:text-2xl font-bold text-baemun-navy"></h2>
+        <p id="confirm-subtitle" class="text-xs sm:text-sm text-slate-600 mt-1.5 max-w-lg mx-auto"></p>
+      </div>
+
+      <div id="confirm-summary" class="bg-baemun-neutral border border-baemun-teal/20 rounded-2xl p-4 sm:p-5 text-left text-xs sm:text-sm space-y-2 max-w-md mx-auto"></div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+        <a
+          id="btn-wa-receipt"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-sm transition-colors"
+        >
+          Enviar comprovante no WhatsApp
+        </a>
+        <a href="../" class="w-full sm:w-auto text-sm font-semibold text-baemun-navy hover:text-baemun-teal px-5 py-3">
+          Voltar para o site
+        </a>
+      </div>
+    </section>
+
+    <!-- Aviso obrigatório CRBM-6 -->
+    <footer class="mt-8 text-center text-[11px] text-slate-500 leading-relaxed max-w-xl mx-auto">
+      O acompanhamento biomédico oferecido pela BAEMUN é individualizado, fundamentado em evidências científicas e <strong>complementar à avaliação médica</strong>, não substituindo consultas, diagnósticos ou tratamentos médicos.
+    </footer>
+  </main>
+
+  <script src="agendar.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: baemun_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-baemun}
+      POSTGRES_USER: ${POSTGRES_USER:-baemun}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+      TZ: America/Sao_Paulo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - baemun_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-baemun} -d ${POSTGRES_DB:-baemun}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: baemun_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      STATIC_ROOT: /app/public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-baemun}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-baemun}
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET no .env}
+      ADMIN_NAME: ${ADMIN_NAME:-Rachel Valente Gomes}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-rachel@baemunsaude.com.br}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Defina ADMIN_PASSWORD no .env}
+      AUTO_MIGRATE: "true"
+      TZ: America/Sao_Paulo
+    networks:
+      - baemun_internal
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: baemun_nginx
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx/baemun.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./:/usr/share/nginx/html:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro
+    networks:
+      - baemun_internal
+
+volumes:
+  pgdata:
+
+networks:
+  baemun_internal:
+    driver: bridge

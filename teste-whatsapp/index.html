@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teste do Bot de WhatsApp | BAEMUN</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="../favicon.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            baemun: {
+              navy: '#142B47',
+              navyDark: '#0D1D31',
+              teal: '#1E6B68',
+              tealDark: '#16524F',
+              tealLight: '#E2F0EF',
+              soft: '#F8FAFC'
+            },
+            wa: {
+              header: '#075E54',
+              bg: '#EFEAE2',
+              out: '#D9FDD3',
+              in: '#FFFFFF',
+              accent: '#00A884'
+            }
+          },
+          fontFamily: {
+            cinzel: ['Cinzel', 'serif'],
+            montserrat: ['Montserrat', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+    }
+    .wa-wallpaper {
+      background-color: #EFEAE2;
+      background-image: radial-gradient(rgba(20, 43, 71, 0.06) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    .wa-bubble {
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Barra superior discreta -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white border border-baemun-teal/30 p-1.5 flex items-center justify-center shrink-0">
+          <img src="../logo.png" alt="Logo BAEMUN" class="w-full h-full object-contain" />
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-cinzel text-lg font-bold text-baemun-navy tracking-[0.14em]">BAEMUN</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Ambiente de Teste</span>
+          </div>
+          <p class="text-xs text-slate-500">Simulador do fluxo de WhatsApp (Etapas 1 e 2 · sem IA)</p>
+        </div>
+      </div>
+
+      <a href="../" class="text-xs sm:text-sm font-semibold text-baemun-teal hover:text-baemun-navy transition-colors shrink-0">
+        ← Voltar ao site
+      </a>
+    </div>
+  </header>
+
+  <!-- Conteúdo principal -->
+  <main class="max-w-6xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- Coluna do Simulador de WhatsApp -->
+    <section class="lg:col-span-7 bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden flex flex-col h-[78vh] min-h-[540px] max-h-[780px]">
+      <!-- Cabeçalho estilo WhatsApp -->
+      <div class="bg-wa-header text-white px-4 py-3 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-full bg-white p-1 flex items-center justify-center shrink-0">
+            <img src="../logo.png" alt="BAEMUN" class="w-full h-full object-contain" />
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-semibold text-sm sm:text-base leading-tight truncate">BAEMUN Saúde</h1>
+            <p id="wa-status-text" class="text-[11px] text-emerald-100 truncate">Atendimento automatizado · online</p>
+          </div>
+        </div>
+        <button id="btn-reset-chat" type="button" class="text-xs bg-white/15 hover:bg-white/25 text-white font-medium px-3 py-1.5 rounded-lg transition-colors shrink-0">
+          Reiniciar
+        </button>
+      </div>
+
+      <!-- Área de mensagens -->
+      <div id="chat-messages" class="wa-wallpaper flex-1 overflow-y-auto px-3 sm:px-4 py-4 space-y-2.5">
+        <!-- Mensagens inseridas via JS -->
+      </div>
+
+      <!-- Atalhos rápidos de opções válidas -->
+      <div id="quick-replies" class="bg-[#F0F2F5] border-t border-slate-200 px-3 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0">
+        <!-- Botões gerados dinamicamente -->
+      </div>
+
+      <!-- Barra de digitação -->
+      <form id="chat-form" class="bg-[#F0F2F5] px-3 pb-3 pt-1 flex items-center gap-2 shrink-0">
+        <input
+          id="chat-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Digite uma mensagem ou o número da opção..."
+          class="flex-1 bg-white text-sm text-slate-800 placeholder-slate-400 rounded-full px-4 py-2.5 border border-slate-200 focus:outline-none focus:border-wa-accent"
+        />
+        <button
+          type="submit"
+          aria-label="Enviar mensagem"
+          class="bg-wa-accent hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2.5 rounded-full transition-colors shrink-0"
+        >
+          Enviar
+        </button>
+      </form>
+    </section>
+
+    <!-- Coluna lateral: Painel da Rachel (Bastidores) -->
+    <aside class="lg:col-span-5 space-y-4">
+
+      <!-- Card: Controle da Automação (visão da Rachel) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-bold text-baemun-navy uppercase tracking-wider">Painel da Rachel (Bastidores)</h2>
+          <span id="automation-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+            Automação ativa
+          </span>
+        </div>
+
+        <p class="text-xs text-slate-600 leading-relaxed mb-4">
+          Use este painel para ver o que acontece nos bastidores quando o paciente pede agendamento, cancelamento, envio de exames ou atendimento humano.
+        </p>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5 mb-4">
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Etapa atual:</span>
+            <strong id="debug-state" class="text-baemun-navy text-right">Menu Inicial</strong>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Menu de origem (tecla 9):</span>
+            <strong id="debug-origin" class="text-slate-700 text-right">—</strong>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Modalidade registrada:</span>
+            <strong id="debug-modality" class="text-baemun-teal text-right">—</strong>
+          </div>
+        </div>
+
+        <button
+          id="btn-reactivate"
+          type="button"
+          disabled
+          class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-colors disabled:opacity-45 disabled:cursor-not-allowed bg-baemun-teal hover:bg-baemun-navy text-white"
+        >
+          Reativar automação após atendimento (#reativar)
+        </button>
+        <p class="text-[11px] text-slate-500 mt-2">
+          Quando a automação estiver <strong>suspensa</strong>, novas mensagens do paciente não recebem resposta automática — simulando a conversa humana. Clique no botão acima para reativar.
+        </p>
+      </div>
+
+      <!-- Card: Notificações que chegariam para Rachel -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-bold text-baemun-navy uppercase tracking-wider">Notificações para a Rachel</h2>
+          <button id="btn-clear-notifs" type="button" class="text-[11px] text-slate-400 hover:text-slate-600 font-medium">
+            Limpar
+          </button>
+        </div>
+
+        <div id="rachel-notifications" class="space-y-2.5 max-h-72 overflow-y-auto">
+          <p class="text-xs text-slate-400 italic">
+            Nenhuma notificação ainda. Teste agendar um atendimento, cancelar ou falar com a equipe para ver o alerta aqui.
+          </p>
+        </div>
+      </div>
+
+      <!-- Dicas rápidas de teste -->
+      <div class="bg-baemun-tealLight/60 border border-baemun-teal/20 rounded-2xl p-4 text-xs text-baemun-navy space-y-1.5">
+        <p class="font-bold">Sugestões para testar:</p>
+        <ul class="list-disc pl-4 space-y-1 text-slate-700">
+          <li>Caminho <strong>1 → 4 → 6 → 4 → 9</strong> (atalhos entre Valores e Pagamento).</li>
+          <li>Caminho <strong>2 → 5 → 1 → 9</strong> (voltar para <em>Informações gerais</em> respeitando a origem).</li>
+          <li>Caminho <strong>1 → 8</strong> (4 modalidades) vs <strong>2 → 1</strong> (somente 2 modalidades de retorno).</li>
+          <li>Após suspender o bot, envie mensagens livres e depois clique em <strong>Reativar automação</strong>.</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // =========================================================================
+    // MOTOR DO BOT BAEMUN (espelho exato de whatsapp-bot/src/flow/*)
+    // =========================================================================
+
+    const MODALITY_LABELS = {
+      inicial_online: 'Atendimento inicial online',
+      inicial_presencial: 'Atendimento inicial presencial',
+      retorno_online: 'Atendimento de retorno online',
+      retorno_presencial: 'Atendimento de retorno presencial',
+    };
+
+    const REASON_LABELS = {
+      scheduling: 'Solicitação de agendamento',
+      cancel_or_reschedule: 'Cancelamento ou reagendamento',
+      send_exams: 'Envio de exames e documentos',
+      guidance_questions: 'Dúvidas sobre orientações recebidas',
+      talk_to_team: 'Falar com a equipe BAEMUN',
+    };
+
+    const STATE_LABELS = {
+      main_menu: 'Menu Inicial',
+      new_patient_menu: '1. Ainda não sou paciente',
+      about: '1.1 Conheça a BAEMUN',
+      how_it_works: '1.2 Como funciona',
+      areas: '1.3 Áreas de atuação',
+      pricing: '1.4 Valores dos atendimentos',
+      modalities: '1.5 Modalidades e localização',
+      payment: '1.6 Formas de pagamento',
+      faq: '1.7 Perguntas frequentes',
+      schedule_menu: '1.8 Agendar atendimento',
+      existing_patient_menu: '2. Já sou paciente',
+      schedule_return_menu: '2.1 Agendar retorno',
+      schedule_handoff: 'Agendamento (Atendimento humano)',
+      cancel_reschedule_handoff: '2.2 Cancelar/Remarcar (Humano)',
+      send_exams_handoff: '2.3 Enviar exames (Humano)',
+      guidance_questions_handoff: '2.4 Dúvidas orientações (Humano)',
+      general_info_menu: '2.5 Informações gerais',
+      talk_to_team_handoff: 'Falar com a equipe (Humano)',
+    };
+
+    const MESSAGES = {
+      mainMenu: `Olá! Seja bem-vindo(a) à BAEMUN.
+Selecione uma das opções abaixo:
+
+1️⃣ Ainda não sou paciente
+2️⃣ Já sou paciente`,
+
+      newPatientMenu: `🌿 *Ainda não sou paciente*
+
+Selecione uma das opções abaixo:
+
+1️⃣ Conheça a BAEMUN
+2️⃣ Como funciona o atendimento
+3️⃣ Áreas de atuação
+4️⃣ Valores dos atendimentos
+5️⃣ Modalidades e localização
+6️⃣ Formas de pagamento
+7️⃣ Perguntas frequentes
+8️⃣ Agendar atendimento
+9️⃣ Falar com a equipe BAEMUN
+0️⃣ Voltar ao menu inicial`,
+
+      about: `🌿 Conheça a BAEMUN
+
+A BAEMUN nasceu com o propósito de aproximar a ciência das pessoas, promovendo a compreensão das doenças autoimunes, dos exames laboratoriais e dos mecanismos envolvidos na saúde e na doença.
+
+Idealizada por Rachel Valente Gomes, biomédica, pós-graduada em Fitoterapia e graduanda em Nutrição, a BAEMUN oferece acompanhamento biomédico individualizado, fundamentado em evidências científicas e complementar ao acompanhamento médico.
+
+Acreditamos que compreender o próprio organismo é uma parte importante do cuidado com a saúde.
+
+Conheça mais em:
+www.baemunsaude.com.br
+
+BAEMUN — Compreender também faz parte do cuidado.
+
+8️⃣ Agendar atendimento
+9️⃣ Voltar ao menu anterior
+0️⃣ Voltar ao menu inicial`,
+
+      howItWorks: `🔬 Como funciona o atendimento?
+
+O atendimento biomédico da BAEMUN é individualizado, considerando o histórico de saúde, os sintomas relatados, os exames laboratoriais e as particularidades de cada paciente.
+
+O acompanhamento poderá envolver:
+
+* Análise e interpretação de exames laboratoriais, dentro das atribuições biomédicas.
+* Compreensão dos mecanismos fisiológicos e fisiopatológicos envolvidos nas doenças autoimunes.
+* Avaliação da necessidade de exames laboratoriais complementares, conforme as atribuições profissionais.
+* Educação científica em saúde.
+* Orientações individualizadas dentro das habilitações profissionais.
+* Acompanhamento da evolução dos marcadores laboratoriais.
+
+O atendimento é complementar à assistência médica e não substitui consultas, diagnósticos ou tratamentos médicos.
+
+8️⃣ Agendar atendimento
+9️⃣ Voltar ao menu anterior
+0️⃣ Voltar ao menu inicial`,
+
+      areas: `🧬 *Áreas de atuação da BAEMUN*
+
+Nosso trabalho é direcionado especialmente às doenças autoimunes e inflamatórias crônicas, com foco em:
+
+• Doença celíaca.
+• Tireoidite de Hashimoto.
+• Doença de Crohn.
+• Retocolite ulcerativa.
+• Artrite reumatoide.
+
+Também abordamos aspectos relacionados a:
+
+• Saúde intestinal.
+• Autoimunidade.
+• Processos inflamatórios.
+• Alterações metabólicas.
+• Deficiências nutricionais identificadas laboratorialmente.
+• Marcadores laboratoriais e sua evolução.
+
+O acompanhamento é individualizado, fundamentado em evidências científicas e realizado dentro das atribuições profissionais da Biomedicina, de forma complementar ao acompanhamento médico.
+
+8️⃣ Agendar atendimento
+9️⃣ Voltar ao menu anterior
+0️⃣ Voltar ao menu inicial`,
+
+      pricing: `💳 *Valores dos atendimentos BAEMUN*
+
+*Atendimento inicial*
+• Online: R$ 350,00.
+• Presencial: R$ 450,00.
+
+*Atendimento de retorno*
+• Online: R$ 200,00.
+• Presencial: R$ 250,00.
+
+Todos os atendimentos são individualizados, realizados mediante agendamento prévio e exclusivamente particulares.
+
+6️⃣ Consultar formas de pagamento
+8️⃣ Agendar atendimento
+9️⃣ Voltar ao menu anterior
+0️⃣ Voltar ao menu inicial`,
+
+      modalities: `📍 *Modalidades de atendimento BAEMUN*
+
+💻 *Atendimento online*
+Realizado por videochamada, mediante agendamento prévio, proporcionando comodidade e acompanhamento à distância.
+
+📍 *Atendimento presencial*
+Realizado em Curitiba/PR.
+
+Ambas as modalidades seguem a mesma proposta de acompanhamento biomédico individualizado, fundamentado em evidências científicas e complementar ao acompanhamento médico.
+
+4️⃣ Consultar valores dos atendimentos
+8️⃣ Agendar atendimento
+9️⃣ Voltar ao menu anterior
+0️⃣ Voltar ao menu inicial`,
+
+      payment: `💳 *Formas de pagamento BAEMUN*
+
+Os atendimentos são exclusivamente particulares e poderão ser pagos pelas seguintes modalidades:
+
+• Pix.
+• Cartão de crédito, por meio de link seguro de pagamento.
+• Dinheiro, exclusivamente para atendimentos presenciais.
+
+Os dados para pagamento e as orientações para confirmação do agendamento serão encaminhados no momento da reserva do horário.
+
+4️⃣ Consultar valores dos atendimentos
+8️⃣ Agendar atendimento
+9️⃣ Voltar ao menu anterior
+0️⃣ Voltar ao menu inicial`,
+
+      faq: `❓ *Perguntas frequentes — BAEMUN*
+
+*1. A BAEMUN atende por planos de saúde?*
+Os atendimentos são exclusivamente particulares.
+
+*2. Preciso realizar exames antes do atendimento?*
+Não é necessário realizar novos exames previamente. Entretanto, caso possua exames laboratoriais anteriores, estes deverão ser encaminhados digitalmente, pelo canal indicado pela BAEMUN, com no mínimo 24 horas de antecedência, para preparação individualizada do atendimento.
+
+*3. Preciso ter uma doença autoimune diagnosticada?*
+Não. O atendimento também é destinado a pessoas que desejam compreender melhor seus exames laboratoriais e aspectos relacionados à sua saúde, dentro das atribuições biomédicas.
+
+*4. A BAEMUN emite nota fiscal?*
+Será fornecido o documento fiscal correspondente ao serviço prestado, conforme a legislação aplicável.
+
+*5. Posso deduzir o valor do atendimento no Imposto de Renda?*
+Não. Os atendimentos biomédicos individuais não estão entre as despesas de saúde dedutíveis do Imposto de Renda da Pessoa Física.
+
+*6. Como funciona a confirmação, o cancelamento e o reagendamento?*
+A confirmação, o cancelamento ou o reagendamento do atendimento deverão ser realizados com, no mínimo, 24 horas de antecedência. Na ausência de confirmação, o horário reservado poderá ser disponibilizado para outro paciente.
+
+____________________
+
+Ainda possui alguma dúvida?
+
+8️⃣ Agendar atendimento
+9️⃣ Voltar ao menu anterior
+0️⃣ Voltar ao menu inicial`,
+
+      scheduleMenu: `📅 *Agendar atendimento — BAEMUN*
+
+Selecione o tipo de atendimento desejado:
+
+1️⃣ Atendimento *inicial online*.
+2️⃣ Atendimento *inicial presencial*.
+3️⃣ Atendimento de *retorno online*.
+4️⃣ Atendimento de *retorno presencial*.
+
+9️⃣ Voltar ao menu anterior.
+0️⃣ Voltar ao menu inicial.`,
+
+      existingPatientMenu: `💚 *Já sou paciente*
+
+Selecione uma das opções abaixo:
+
+1️⃣ Agendar retorno
+2️⃣ Cancelar ou remarcar atendimento
+3️⃣ Enviar exames e documentos
+4️⃣ Dúvidas sobre orientações recebidas
+5️⃣ Informações gerais e perguntas frequentes
+6️⃣ Falar com a equipe BAEMUN
+0️⃣ Voltar ao menu inicial`,
+
+      scheduleReturnMenu: `📅 *Agendar retorno — BAEMUN*
+
+Selecione a modalidade de atendimento desejada:
+
+1️⃣ Atendimento de *retorno online*.
+2️⃣ Atendimento de *retorno presencial*.
+
+9️⃣ Voltar ao menu anterior.
+0️⃣ Voltar ao menu inicial.`,
+
+      scheduleHandoff: (modality) => {
+        const header = modality
+          ? `Modalidade selecionada: *${MODALITY_LABELS[modality]}*.\n\n`
+          : '';
+        return `${header}🌿 Para prosseguirmos com seu agendamento, informe seu nome completo e data de nascimento.`;
+      },
+
+      cancelRescheduleHandoff: `📅 *Cancelamento e reagendamento — BAEMUN*
+
+Solicitamos que o cancelamento ou reagendamento seja realizado com, no mínimo, 24 horas de antecedência.
+
+Para prosseguir, informe:
+
+• Nome completo.
+• Data e horário do atendimento agendado.
+• Se deseja cancelar ou remarcar o atendimento.
+
+A equipe BAEMUN dará continuidade à sua solicitação.`,
+
+      sendExamsHandoff: `📄 *Envio de exames e documentos — BAEMUN*
+
+Para possibilitar a análise prévia e a preparação individualizada do seu atendimento, solicitamos que os exames laboratoriais sejam encaminhados com, no mínimo, 24 horas de antecedência.
+
+Por gentileza, informe seu nome completo, data da sua consulta e encaminhe os documentos por aqui, preferencialmente em formato PDF.
+
+Certifique-se de que os documentos estejam completos e legíveis, contendo a identificação do paciente, a data de realização e os respectivos resultados.
+
+A equipe BAEMUN confirmará o recebimento dos documentos.`,
+
+      guidanceQuestionsHandoff: `💬 *Dúvidas sobre orientações recebidas — BAEMUN*
+
+Caso tenha alguma dúvida relacionada às orientações recebidas durante seu atendimento, informe seu nome completo e descreva brevemente sua dúvida.
+
+Sua mensagem será encaminhada à biomédica responsável, que dará continuidade ao atendimento conforme sua disponibilidade.
+
+⚠️ Atenção: este canal não se destina a atendimentos de urgência ou emergência. Nessas situações, procure um serviço de pronto atendimento ou pronto-socorro. Em caso de necessidade de assistência imediata, acione o SAMU pelo telefone 192.`,
+
+      generalInfoMenu: `ℹ️ *Informações gerais — BAEMUN*
+
+Selecione o assunto sobre o qual deseja obter informações:
+
+1️⃣ Valores dos atendimentos.
+2️⃣ Formas de pagamento.
+3️⃣ Modalidades e localização.
+4️⃣ Perguntas frequentes.
+
+9️⃣ Voltar ao menu anterior.
+0️⃣ Voltar ao menu inicial.`,
+
+      talkToTeamHandoff: `🌿 *Falar com a equipe BAEMUN*
+
+Por gentileza, informe seu nome completo e como podemos ajudar.
+
+Encaminhamos sua conversa para a equipe BAEMUN, que dará continuidade ao seu atendimento em breve.`,
+    };
+
+    const FLOW = {
+      main_menu: {
+        message: MESSAGES.mainMenu,
+        options: {
+          '1': { next: 'new_patient_menu', setOriginMenu: 'new_patient_menu' },
+          '2': { next: 'existing_patient_menu', setOriginMenu: 'existing_patient_menu' },
+        },
+      },
+      new_patient_menu: {
+        message: MESSAGES.newPatientMenu,
+        options: {
+          '1': { next: 'about', setOriginMenu: 'new_patient_menu' },
+          '2': { next: 'how_it_works', setOriginMenu: 'new_patient_menu' },
+          '3': { next: 'areas', setOriginMenu: 'new_patient_menu' },
+          '4': { next: 'pricing', setOriginMenu: 'new_patient_menu' },
+          '5': { next: 'modalities', setOriginMenu: 'new_patient_menu' },
+          '6': { next: 'payment', setOriginMenu: 'new_patient_menu' },
+          '7': { next: 'faq', setOriginMenu: 'new_patient_menu' },
+          '8': 'schedule_menu',
+          '9': 'talk_to_team_handoff',
+          '0': 'main_menu',
+        },
+      },
+      about: {
+        message: MESSAGES.about,
+        options: { '8': 'schedule_menu', '9': '$originMenu', '0': 'main_menu' },
+      },
+      how_it_works: {
+        message: MESSAGES.howItWorks,
+        options: { '8': 'schedule_menu', '9': '$originMenu', '0': 'main_menu' },
+      },
+      areas: {
+        message: MESSAGES.areas,
+        options: { '8': 'schedule_menu', '9': '$originMenu', '0': 'main_menu' },
+      },
+      pricing: {
+        message: MESSAGES.pricing,
+        options: { '6': 'payment', '8': 'schedule_menu', '9': '$originMenu', '0': 'main_menu' },
+      },
+      modalities: {
+        message: MESSAGES.modalities,
+        options: { '4': 'pricing', '8': 'schedule_menu', '9': '$originMenu', '0': 'main_menu' },
+      },
+      payment: {
+        message: MESSAGES.payment,
+        options: { '4': 'pricing', '8': 'schedule_menu', '9': '$originMenu', '0': 'main_menu' },
+      },
+      faq: {
+        message: MESSAGES.faq,
+        options: { '8': 'schedule_menu', '9': '$originMenu', '0': 'main_menu' },
+      },
+      schedule_menu: {
+        message: MESSAGES.scheduleMenu,
+        options: {
+          '1': { next: 'schedule_handoff', modality: 'inicial_online' },
+          '2': { next: 'schedule_handoff', modality: 'inicial_presencial' },
+          '3': { next: 'schedule_handoff', modality: 'retorno_online' },
+          '4': { next: 'schedule_handoff', modality: 'retorno_presencial' },
+          '9': '$originMenu',
+          '0': 'main_menu',
+        },
+      },
+      existing_patient_menu: {
+        message: MESSAGES.existingPatientMenu,
+        options: {
+          '1': 'schedule_return_menu',
+          '2': 'cancel_reschedule_handoff',
+          '3': 'send_exams_handoff',
+          '4': 'guidance_questions_handoff',
+          '5': 'general_info_menu',
+          '6': 'talk_to_team_handoff',
+          '0': 'main_menu',
+        },
+      },
+      schedule_return_menu: {
+        message: MESSAGES.scheduleReturnMenu,
+        options: {
+          '1': { next: 'schedule_handoff', modality: 'retorno_online' },
+          '2': { next: 'schedule_handoff', modality: 'retorno_presencial' },
+          '9': 'existing_patient_menu',
+          '0': 'main_menu',
+        },
+      },
+      schedule_handoff: {
+        message: (session) => MESSAGES.scheduleHandoff(session.selectedModality),
+        options: { '0': 'main_menu' },
+        handoffReason: 'scheduling',
+      },
+      cancel_reschedule_handoff: {
+        message: MESSAGES.cancelRescheduleHandoff,
+        options: { '0': 'main_menu' },
+        handoffReason: 'cancel_or_reschedule',
+      },
+      send_exams_handoff: {
+        message: MESSAGES.sendExamsHandoff,
+        options: { '0': 'main_menu' },
+        handoffReason: 'send_exams',
+      },
+      guidance_questions_handoff: {
+        message: MESSAGES.guidanceQuestionsHandoff,
+        options: { '0': 'main_menu' },
+        handoffReason: 'guidance_questions',
+      },
+      general_info_menu: {
+        message: MESSAGES.generalInfoMenu,
+        options: {
+          '1': { next: 'pricing', setOriginMenu: 'general_info_menu' },
+          '2': { next: 'payment', setOriginMenu: 'general_info_menu' },
+          '3': { next: 'modalities', setOriginMenu: 'general_info_menu' },
+          '4': { next: 'faq', setOriginMenu: 'general_info_menu' },
+          '9': 'existing_patient_menu',
+          '0': 'main_menu',
+        },
+      },
+      talk_to_team_handoff: {
+        message: MESSAGES.talkToTeamHandoff,
+        options: { '0': 'main_menu' },
+        handoffReason: 'talk_to_team',
+      },
+    };
+
+    const MENU_RESET_KEYWORDS = new Set(['menu', 'inicio', 'início', 'voltar ao menu', 'comecar', 'começar']);
+
+    let session = null;
+
+    function normalizeInput(raw) {
+      const cleaned = raw.trim().toLowerCase().replace(/[\uFE0F\u20E3]/g, '').trim();
+      const digit = cleaned.match(/^(\d)[\.\)\-\s]*$/);
+      return digit ? digit[1] : cleaned;
+    }
+
+    function processMessage(rawText) {
+      const input = normalizeInput(rawText);
+
+      if (session && session.handoffActive) {
+        if (input === '0' || MENU_RESET_KEYWORDS.has(input)) {
+          return transitionTo('main_menu');
+        }
+        return { messages: [], handoffActive: true };
+      }
+
+      if (!session || MENU_RESET_KEYWORDS.has(input)) {
+        return transitionTo('main_menu');
+      }
+
+      const currentNode = FLOW[session.currentNodeId];
+      const target = currentNode.options[input];
+
+      if (!target) {
+        const valid = Object.keys(currentNode.options);
+        return {
+          messages: [`Desculpe, não entendi sua resposta. Por favor, digite apenas o número de uma das opções disponíveis: *${valid.join(', ')}*.`],
+          handoffActive: false,
+        };
+      }
+
+      let next, modality, setOriginMenu;
+      if (target === '$originMenu') {
+        next = session.originMenuId || 'new_patient_menu';
+      } else if (typeof target === 'string') {
+        next = target;
+      } else {
+        next = target.next;
+        modality = target.modality;
+        setOriginMenu = target.setOriginMenu;
+      }
+
+      let patientOrigin = session.patientOrigin;
+      if (next === 'new_patient_menu') patientOrigin = 'new_patient';
+      else if (next === 'existing_patient_menu') patientOrigin = 'existing_patient';
+      else if (next === 'main_menu') patientOrigin = undefined;
+
+      const originMenuId = next === 'main_menu' ? undefined : (setOriginMenu || session.originMenuId);
+
+      return transitionTo(next, { modality, patientOrigin, originMenuId });
+    }
+
+    function transitionTo(nodeId, meta = {}) {
+      const node = FLOW[nodeId];
+      const handoffActive = Boolean(node.handoffReason);
+
+      session = {
+        currentNodeId: nodeId,
+        handoffActive,
+        selectedModality: meta.modality,
+        patientOrigin: meta.patientOrigin,
+        originMenuId: meta.originMenuId,
+      };
+
+      let notification = null;
+      if (node.handoffReason) {
+        const originLabel = session.patientOrigin === 'existing_patient' ? 'Já sou paciente' : 'Ainda não sou paciente';
+        const modalityLine = meta.modality ? `\n• *Modalidade:* ${MODALITY_LABELS[meta.modality]}` : '';
+        notification = `🔔 *Novo atendimento humano — BAEMUN*\n\n• *Solicitação:* ${REASON_LABELS[node.handoffReason]}${modalityLine}\n• *Contato:* 5541999990000 (Teste)\n• *Origem:* ${originLabel}\n• *Status:* Automação suspensa\n\n_Envie *#reativar* para religar o bot após finalizar._`;
+      }
+
+      const text = typeof node.message === 'function' ? node.message(session) : node.message;
+      return { messages: [text], handoffActive, notification };
+    }
+
+    // =========================================================================
+    // INTERFACE DO SIMULADOR
+    // =========================================================================
+
+    const chatEl = document.getElementById('chat-messages');
+    const quickRepliesEl = document.getElementById('quick-replies');
+    const formEl = document.getElementById('chat-form');
+    const inputEl = document.getElementById('chat-input');
+    const statusTextEl = document.getElementById('wa-status-text');
+    const badgeEl = document.getElementById('automation-badge');
+    const debugStateEl = document.getElementById('debug-state');
+    const debugOriginEl = document.getElementById('debug-origin');
+    const debugModalityEl = document.getElementById('debug-modality');
+    const btnReactivate = document.getElementById('btn-reactivate');
+    const notifsEl = document.getElementById('rachel-notifications');
+
+    let hasNotifs = false;
+
+    function formatWhatsAppText(text) {
+      const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return escaped
+        .replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>')
+        .replace(/_([^_\n]+)_/g, '<em>$1</em>');
+    }
+
+    function currentTime() {
+      return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function appendMessage(text, side) {
+      const wrapper = document.createElement('div');
+      wrapper.className = side === 'out' ? 'flex justify-end' : 'flex justify-start';
+
+      const bubble = document.createElement('div');
+      bubble.className =
+        side === 'out'
+          ? 'wa-bubble max-w-[85%] bg-wa-out text-slate-800 text-[13.5px] px-3.5 py-2 rounded-2xl rounded-tr-sm shadow-sm'
+          : 'wa-bubble max-w-[88%] bg-wa-in text-slate-800 text-[13.5px] px-3.5 py-2.5 rounded-2xl rounded-tl-sm shadow-sm border border-slate-200/70';
+
+      bubble.innerHTML = `${formatWhatsAppText(text)}<div class="text-[10px] text-slate-400 text-right mt-1">${currentTime()}${side === 'out' ? ' ✓✓' : ''}</div>`;
+      wrapper.appendChild(bubble);
+      chatEl.appendChild(wrapper);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function appendSystemNotice(text) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex justify-center my-2';
+      wrapper.innerHTML = `<span class="text-[11px] bg-white/90 text-slate-600 border border-slate-200 px-3 py-1 rounded-full shadow-xs">${text}</span>`;
+      chatEl.appendChild(wrapper);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function pushRachelNotification(text) {
+      if (!hasNotifs) {
+        notifsEl.innerHTML = '';
+        hasNotifs = true;
+      }
+      const card = document.createElement('div');
+      card.className = 'bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-slate-700 wa-bubble';
+      card.innerHTML = `<div class="text-[10px] text-amber-700 font-semibold mb-1">${currentTime()} · WhatsApp da Rachel</div>${formatWhatsAppText(text)}`;
+      notifsEl.prepend(card);
+    }
+
+    function updateUI() {
+      if (!session) {
+        debugStateEl.textContent = 'Aguardando 1ª mensagem';
+        debugOriginEl.textContent = '—';
+        debugModalityEl.textContent = '—';
+        badgeEl.textContent = 'Automação ativa';
+        badgeEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        statusTextEl.textContent = 'Atendimento automatizado · online';
+        btnReactivate.disabled = true;
+        renderQuickReplies(['Olá']);
+        return;
+      }
+
+      debugStateEl.textContent = STATE_LABELS[session.currentNodeId] || session.currentNodeId;
+      debugOriginEl.textContent = session.originMenuId ? STATE_LABELS[session.originMenuId] : '—';
+      debugModalityEl.textContent = session.selectedModality ? MODALITY_LABELS[session.selectedModality] : '—';
+
+      if (session.handoffActive) {
+        badgeEl.textContent = 'Suspensa (Humano)';
+        badgeEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+        statusTextEl.textContent = 'Atendimento humano ativo (bot pausado)';
+        btnReactivate.disabled = false;
+        renderQuickReplies(['0']);
+      } else {
+        badgeEl.textContent = 'Automação ativa';
+        badgeEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        statusTextEl.textContent = 'Atendimento automatizado · online';
+        btnReactivate.disabled = true;
+        const opts = Object.keys(FLOW[session.currentNodeId].options);
+        renderQuickReplies(opts);
+      }
+    }
+
+    function renderQuickReplies(options) {
+      quickRepliesEl.innerHTML = '<span class="text-[11px] text-slate-500 font-medium shrink-0 mr-1">Atalhos:</span>';
+      options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = opt === '0' ? '0 (Menu inicial)' : opt === '9' && session?.currentNodeId !== 'new_patient_menu' ? '9 (Voltar)' : opt;
+        btn.className = 'text-xs font-semibold bg-white hover:bg-baemun-teal hover:text-white text-baemun-navy border border-slate-300 px-3 py-1 rounded-full transition-colors shrink-0';
+        btn.addEventListener('click', () => sendUserMessage(opt));
+        quickRepliesEl.appendChild(btn);
+      });
+    }
+
+    function sendUserMessage(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+
+      appendMessage(trimmed, 'out');
+      inputEl.value = '';
+
+      const reply = processMessage(trimmed);
+
+      setTimeout(() => {
+        if (reply.messages.length === 0 && reply.handoffActive) {
+          appendSystemNotice('Bot suspenso — mensagem aguardando resposta humana da equipe BAEMUN');
+        } else {
+          reply.messages.forEach((msg) => appendMessage(msg, 'in'));
+        }
+
+        if (reply.notification) {
+          pushRachelNotification(reply.notification);
+        }
+
+        updateUI();
+      }, 260);
+    }
+
+    formEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendUserMessage(inputEl.value);
+    });
+
+    document.getElementById('btn-reset-chat').addEventListener('click', () => {
+      session = null;
+      chatEl.innerHTML = '';
+      appendSystemNotice('Conversa reiniciada. Envie "Olá" para iniciar o menu.');
+      updateUI();
+      inputEl.focus();
+    });
+
+    btnReactivate.addEventListener('click', () => {
+      session = null;
+      appendSystemNotice('✅ Rachel enviou #reativar — automação reativada! A próxima mensagem volta ao Menu Inicial.');
+      updateUI();
+      inputEl.focus();
+    });
+
+    document.getElementById('btn-clear-notifs').addEventListener('click', () => {
+      hasNotifs = false;
+      notifsEl.innerHTML = '<p class="text-xs text-slate-400 italic">Nenhuma notificação ainda.</p>';
+    });
+
+    // Inicia já mostrando o menu de boas-vindas ao abrir a página
+    appendSystemNotice('Simulação iniciada — teste digitando ou clicando nos atalhos abaixo');
+    sendUserMessage('Olá');
+  </script>
+</body>
+</html>
